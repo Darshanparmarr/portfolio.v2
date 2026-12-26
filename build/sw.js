@@ -15,7 +15,7 @@
    Bump CACHE_VERSION to invalidate everything on the next activation.
    ========================================================================= */
 
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v3';
 const SHELL_CACHE = `shell-${CACHE_VERSION}`;
 const ASSET_CACHE = `assets-${CACHE_VERSION}`;
 
@@ -28,6 +28,7 @@ const SHELL_ASSETS = [
   '/favicon.svg',
   '/favicon.png',
   '/DarshanParmar.jpeg',
+  '/DarshanParmar-cutout.webp',
 ];
 
 const FONT_ORIGINS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];

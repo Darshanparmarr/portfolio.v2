@@ -10,4 +10,11 @@ export const prefersReducedMotion =
   window.matchMedia &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/* True for a mouse / trackpad. Pointer-driven effects (tilt, magnetic,
+   parallax) are skipped on touch so mobile stays light and predictable. */
+export const finePointer =
+  typeof window !== "undefined" &&
+  window.matchMedia &&
+  window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
 export { gsap, ScrollTrigger };

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { gsap, prefersReducedMotion } from "../../lib/gsap";
+import { gsap, ScrollTrigger, prefersReducedMotion } from "../../lib/gsap";
 import { experience } from "../../data/site";
 import "./Experience.css";
 
@@ -8,116 +8,109 @@ export default function Experience() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
+      // Light up each entry's marker as it crosses the reading line.
+      gsap.utils.toArray(".xp__item").forEach((item) => {
+        ScrollTrigger.create({
+          trigger: item,
+          start: "top 65%",
+          end: "bottom 65%",
+          toggleClass: { targets: item, className: "is-active" },
+        });
+      });
+
       if (prefersReducedMotion) return;
 
       // Draw the vertical rail as the user scrolls through the list.
-      const rail = root.current.querySelector(".experience__rail-fill");
-      if (rail) {
-        gsap.fromTo(
-          rail,
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            ease: "none",
-            transformOrigin: "top center",
-            scrollTrigger: {
-              trigger: ".experience__list",
-              start: "top 70%",
-              end: "bottom 75%",
-              scrub: true,
-            },
-          }
-        );
-      }
+      gsap.fromTo(
+        ".xp__rail-fill",
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: "none",
+          transformOrigin: "top center",
+          scrollTrigger: {
+            trigger: ".xp__list",
+            start: "top 65%",
+            end: "bottom 65%",
+            scrub: true,
+          },
+        }
+      );
 
-      // Staggered reveal of each timeline entry.
-      gsap.from(".experience__item", {
-        y: 40,
-        autoAlpha: 0,
-        stagger: 0.12,
-        duration: 0.9,
-        ease: "power3.out",
-        scrollTrigger: { trigger: ".experience__list", start: "top 82%" },
+      // Slide in from the side on wide screens, rise up on narrow ones.
+      const wide = window.matchMedia("(min-width: 1025px)").matches;
+      gsap.utils.toArray(".xp__item").forEach((item) => {
+        gsap.from(item.querySelector(".xp__card"), {
+          x: wide ? 40 : 0,
+          y: wide ? 0 : 36,
+          autoAlpha: 0,
+          duration: 1,
+          ease: "power3.out",
+          scrollTrigger: { trigger: item, start: "top 85%" },
+        });
       });
 
-      // Heading mask reveal.
-      gsap.from(".experience__heading-inner", {
+      gsap.from(".xp__heading .mask > span", {
         yPercent: 110,
         duration: 1.1,
         ease: "power4.out",
-        scrollTrigger: { trigger: ".experience__head", start: "top 85%" },
+        stagger: 0.1,
+        scrollTrigger: { trigger: ".xp__head", start: "top 85%" },
       });
     }, root);
     return () => ctx.revert();
   }, []);
 
   return (
-    <section className="experience section section--alt" id="experience" ref={root}>
-      <div className="container">
-        <div className="experience__head">
+    <section className="xp section section--alt" id="experience" ref={root}>
+      <div className="container xp__layout">
+        <header className="xp__head">
           <span className="eyebrow">( 04 / Experience )</span>
-          <h2 className="experience__heading">
-            <span className="experience__heading-line">
-              <span className="experience__heading-inner">Where I&rsquo;ve</span>
-            </span>
-            <span className="experience__heading-line">
-              <span className="experience__heading-inner">
-                <em className="accent">worked</em>
-              </span>
-            </span>
+          <h2 className="sec-title xp__heading">
+            <span className="mask"><span>Where I&rsquo;ve</span></span>
+            <span className="mask"><span><em className="serif">worked</em></span></span>
           </h2>
-        </div>
+          <p className="xp__count">
+            <span className="xp__count-num">{String(experience.length).padStart(2, "0")}</span>
+            <span className="label">Roles</span>
+          </p>
+        </header>
 
-        <div className="experience__timeline">
-          <span className="experience__rail" aria-hidden="true">
-            <span className="experience__rail-fill" />
+        <div className="xp__timeline">
+          <span className="xp__rail" aria-hidden="true">
+            <span className="xp__rail-fill" />
           </span>
 
-          <ol className="experience__list">
+          <ol className="xp__list">
             {experience.map((item, i) => (
               <li
-                className={
-                  "experience__item" +
-                  (item.current ? " experience__item--current" : "")
-                }
+                className={"xp__item" + (item.current ? " xp__item--current" : "")}
                 key={`${item.company}-${i}`}
               >
-                <span className="experience__marker" aria-hidden="true">
-                  <span className="experience__dot" />
-                  {item.current && <span className="experience__pulse" />}
+                <span className="xp__marker" aria-hidden="true">
+                  <span className="xp__dot" />
                 </span>
 
-                <div className="experience__content">
-                  <div className="experience__meta">
-                    <span className="experience__period">{item.period}</span>
-                    {item.current && (
-                      <span className="experience__now">Current</span>
-                    )}
+                <article className="xp__card">
+                  <div className="xp__meta">
+                    <span className="xp__period">{item.period}</span>
+                    {item.current && <span className="xp__now">Current</span>}
+                    {item.location && <span className="xp__loc">{item.location}</span>}
                   </div>
 
-                  <h3 className="experience__role">{item.role}</h3>
+                  <h3 className="xp__role">{item.role}</h3>
+                  <p className="xp__company">{item.company}</p>
 
-                  <p className="experience__company">
-                    <strong>{item.company}</strong>
-                    {item.location && (
-                      <span className="experience__loc">/ {item.location}</span>
-                    )}
-                  </p>
-
-                  {item.summary && (
-                    <p className="experience__summary">{item.summary}</p>
-                  )}
+                  {item.summary && <p className="xp__summary">{item.summary}</p>}
 
                   {item.tags && item.tags.length > 0 && (
-                    <ul className="experience__tags">
+                    <ul className="tags xp__tags" aria-label={`${item.company} technologies`}>
                       {item.tags.map((tag) => (
-                        <li className="experience__tag" key={tag}>
-                          {tag}
-                        </li>
+                        <li className="tag" key={tag}>{tag}</li>
                       ))}
                     </ul>
                   )}
-                </div>
+                </article>
               </li>
             ))}
           </ol>

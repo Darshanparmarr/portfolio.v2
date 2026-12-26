@@ -34,6 +34,8 @@ export const site = {
 
   resume: "/DarshanParmarResume2.pdf",
   profileImage: "/DarshanParmar.jpeg",
+  // Same photo with the studio background removed — used by the hero.
+  profileCutout: "/DarshanParmar-cutout.png",
 };
 
 /* =========================================================================
