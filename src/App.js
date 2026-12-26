@@ -58,7 +58,7 @@ function App() {
     if (!ready) return;
     const refresh = () => ScrollTrigger.refresh();
     const raf = requestAnimationFrame(refresh);
-    const t = setTimeout(refresh, 600);
+    const t = setTimeout(refresh, 1300); // after the preloader curtain finishes
     window.addEventListener("load", refresh);
     return () => {
       cancelAnimationFrame(raf);

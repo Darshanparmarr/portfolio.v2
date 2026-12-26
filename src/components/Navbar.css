@@ -234,6 +234,8 @@
   letter-spacing: 0.1em;
   color: var(--fg-mute);
   transform: translateY(-0.6em);
+  min-width: 1.8em; /* equal column so every label lines up */
+  font-variant-numeric: tabular-nums;
 }
 .menu__ext { font-size: 0.5em; color: var(--accent); }
 

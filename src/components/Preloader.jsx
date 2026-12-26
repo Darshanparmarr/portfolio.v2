@@ -5,7 +5,7 @@ import "./Preloader.css";
 
 /**
  * Cinematic intro: a 0→100 counter with the name revealing, then the curtain
- * lifts to expose the hero. Calls onComplete() so the hero can run its intro.
+ * lifts to expose the hero. Calls onComplete() as the curtain lifts so the hero runs its intro.
  */
 export default function Preloader({ onComplete }) {
   const root = useRef(null);
@@ -32,7 +32,6 @@ export default function Preloader({ onComplete }) {
       onComplete: () => {
         document.body.style.overflow = "";
         gsap.set(root.current, { display: "none" });
-        onComplete?.();
       },
     });
 
@@ -56,7 +55,10 @@ export default function Preloader({ onComplete }) {
       .to(bar.current, { scaleX: 1, duration: 1.8, ease: "power2.inOut" }, 0.1)
       .to(name.current.children, { yPercent: -120, duration: 0.7, ease: "power3.in", stagger: 0.05 }, "+=0.25")
       .to([count.current, bar.current], { autoAlpha: 0, duration: 0.4 }, "<")
-      .to(root.current, { yPercent: -100, duration: 1, ease: "expo.inOut" }, "-=0.1");
+      .to(root.current, { yPercent: -100, duration: 1, ease: "expo.inOut" }, "-=0.1")
+      // hand over as the curtain starts lifting, so the hero animates in
+      // underneath it instead of appearing first and re-animating after
+      .call(() => onComplete?.(), null, "<0.25");
 
     return () => {
       tl.kill();
