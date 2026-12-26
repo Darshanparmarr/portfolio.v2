@@ -28,6 +28,14 @@ npm run build    # production build into /build
 1. Drop a screenshot in `public/work/`, e.g. `public/work/my-app.png`.
 2. Copy the template block at the bottom of `src/data/projects.js`, fill it in,
    set `image: "/work/my-app.png"`. The layout adapts automatically.
+3. *(Optional, recommended)* add a compressed sibling `public/work/my-app.webp`
+   (any converter; ~1600px wide, quality ~80). The site serves the `.webp`
+   automatically and falls back to the `.png` when no `.webp` exists, so
+   skipping this step never breaks anything — it just loads slower.
+
+Featured entries in `site.js → projects` that are **not** already in
+`projects.js` (matched by title) appear in the "More projects" list under
+the main showcase.
 
 ### Swap in your real assets (placeholders are in place now)
 - **Your photo:** add `public/profile.jpg`, then set `profileImage: "/profile.jpg"` in `src/data/site.js`.
@@ -37,5 +45,14 @@ npm run build    # production build into /build
 
 ## Notes
 - Respects `prefers-reduced-motion` (animations/smooth-scroll soften or disable).
-- Custom cursor + floating project preview show on pointer devices; touch gets inline images.
+- Pointer-only effects (custom cursor, 3D tilt, magnetic buttons, hero parallax)
+  are skipped on touch devices — see `src/lib/interactions.js`.
+- About-section stats are computed from the data files (roles, projects, unique
+  skills, latest CGPA), so they update themselves.
+- Hero portrait: `public/DarshanParmar-cutout.png` (+ `.webp`) is the original
+  photo with the background removed. To change it, export a new transparent PNG
+  at the same path (or point `profileCutout` in `site.js` elsewhere).
+  `DarshanParmar.jpeg` is still used for link previews (Open Graph).
+- Font: Bricolage Grotesque for everything (headings, body, labels, buttons),
+  loaded in `public/index.html` and set in `src/styles/tokens.css`.
 - Unused template files left in `src/Assets/` are safe to delete.

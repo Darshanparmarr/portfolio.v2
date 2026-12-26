@@ -69,6 +69,8 @@ function App() {
 
   return (
     <SmoothScroll>
+      <div className="ambient" aria-hidden="true" />
+      <div className="grain" aria-hidden="true" />
       <Preloader onComplete={onReady} />
       <Navbar />
       <main>

@@ -1,72 +1,83 @@
 /* =========================================================================
    DESIGN TOKENS — single source of truth for the whole site.
-   Theme: "Cinematic Dark + Motion" with a warm amber / molten accent.
+   Theme: premium dark, warm molten accent with a cool rim-light secondary.
    Every component reads from these variables — change a value here and it
    propagates everywhere. Do not hard-code colors / sizes in components.
    ========================================================================= */
 
 :root {
   /* ---- Surfaces & ink --------------------------------------------------- */
-  --bg:        #0b0a09;   /* warm near-black canvas            */
-  --bg-2:      #100e0c;   /* alternating section / slight lift */
-  --bg-elev:   #17130f;   /* cards, elevated panels            */
-  --fg:        #f3eee6;   /* warm off-white — primary text     */
-  --fg-dim:    #9c948a;   /* secondary text                    */
+  --bg:        #0a0908;   /* warm near-black canvas            */
+  --bg-2:      #0e0c0b;   /* alternating section / slight lift */
+  --bg-elev:   #15120f;   /* cards, elevated panels            */
+  --surface:   rgba(243, 238, 230, 0.025);
+  --surface-2: rgba(243, 238, 230, 0.05);
+  --fg:        #f4efe8;   /* warm off-white — primary text     */
+  --fg-dim:    #a59c92;   /* secondary text                    */
   --fg-mute:   #8a8178;   /* tertiary / captions (AA on --bg)  */
 
   /* ---- Accent (warm amber / molten) ------------------------------------- */
   --accent:    #ff6a1a;   /* molten orange — primary accent    */
-  --accent-2:  #ffae5c;   /* amber — highlights / gradients    */
+  --accent-2:  #ffb070;   /* amber — highlights / gradients    */
   --accent-3:  #ff3d00;   /* hot ember — deepest stop          */
   --accent-ink:#1a0d05;   /* text that sits on the accent      */
   --glow:      rgba(255, 106, 26, 0.45);
-  --glow-soft: rgba(255, 106, 26, 0.16);
+  --glow-soft: rgba(255, 106, 26, 0.14);
+
+  /* ---- Cool rim light — used sparingly for depth, never for UI ---------- */
+  --cool:      #8a94ff;
+  --cool-soft: rgba(122, 134, 255, 0.14);
+
+  --grad-accent: linear-gradient(120deg, var(--accent-3), var(--accent) 45%, var(--accent-2));
 
   /* ---- Lines & overlays ------------------------------------------------- */
-  --line:      rgba(243, 238, 230, 0.10);
-  --line-2:    rgba(243, 238, 230, 0.20);
-  --veil:      rgba(11, 10, 9, 0.72);
+  --line:      rgba(243, 238, 230, 0.09);
+  --line-2:    rgba(243, 238, 230, 0.18);
+  --veil:      rgba(10, 9, 8, 0.72);
 
   /* ---- Type families ---------------------------------------------------- */
-  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
-  --font-body:    "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono:    "JetBrains Mono", ui-monospace, monospace;
+  /* One family across the whole site. The other names are kept as aliases
+     so components can still say what role a piece of text plays. */
+  --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-serif:   var(--font-display);
+  --font-body:    var(--font-display);
+  --font-mono:    var(--font-display);
 
   /* ---- Fluid type scale (clamp: min, preferred, max) --------------------
-     The MIN values are tuned so the largest headings fit a ~280px content
-     box on a 320px phone (320 − 2×~20px gutter). The MAX (desktop ≥1280px)
-     values are unchanged. The preferred (vw) term is the binding value in
-     the mid range; mins only kick in on the smallest phones. */
-  --fs-mega:    clamp(2.4rem, 13vw, 16rem);   /* hero monumental type   */
-  --fs-hero:    clamp(2.5rem, 10.5vw, 11rem);
-  --fs-display: clamp(2.1rem, 7vw, 6.5rem);   /* section headlines      */
-  --fs-h2:      clamp(1.75rem, 5vw, 3.6rem);
-  --fs-h3:      clamp(1.3rem, 2.4vw, 2.1rem);
-  --fs-lead:    clamp(1.15rem, 2.3vw, 2rem);  /* intro paragraphs       */
-  --fs-body:    clamp(1rem, 1.05vw, 1.15rem);
+     MIN values are tuned so the largest headings fit a ~280px content box on
+     a 320px phone. */
+  --fs-hero:    clamp(2.6rem, 8.2vw, 9.4rem);
+  --fs-display: clamp(2.4rem, 7vw, 6.8rem);   /* section headlines      */
+  --fs-h2:      clamp(1.75rem, 4.4vw, 3.6rem);
+  --fs-h3:      clamp(1.3rem, 2.2vw, 2rem);
+  --fs-lead:    clamp(1.1rem, 1.7vw, 1.55rem);
+  --fs-body:    clamp(0.98rem, 1vw, 1.1rem);
   --fs-sm:      0.9rem;
-  --fs-label:   0.74rem;                      /* mono eyebrow labels    */
+  --fs-xs:      0.8rem;
+  --fs-label:   0.76rem;                      /* small caps labels      */
 
   /* ---- Spacing & layout ------------------------------------------------- */
-  --section-pad: clamp(5rem, 13vh, 12rem);
-  --gutter:      clamp(1.15rem, 5vw, 6rem);   /* page side padding      */
-  --maxw:        1680px;
+  --section-pad: clamp(5.5rem, 14vh, 11rem);
+  --gutter:      clamp(1.15rem, 4.5vw, 5rem);  /* page side padding      */
+  --maxw:        1440px;
   --maxw-text:   62ch;
+  --nav-h:       76px;
 
-  /* ---- Safe-area insets (notch / status bar / home indicator) -----------
-     Non-zero only when the display cuts into the viewport (installed PWA in
-     standalone mode, or any viewport-fit=cover context). They fall back to 0
-     everywhere else, so referencing them is inert on desktop. Requires
-     <meta name="viewport" ... viewport-fit=cover> — set in index.html. */
+  /* ---- Safe-area insets (notch / status bar / home indicator) ----------- */
   --safe-top:    env(safe-area-inset-top, 0px);
   --safe-right:  env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left:   env(safe-area-inset-left, 0px);
 
   /* ---- Radii ------------------------------------------------------------ */
-  --radius:    14px;
-  --radius-lg: 22px;
+  --radius-sm: 10px;
+  --radius:    16px;
+  --radius-lg: 26px;
   --radius-pill: 999px;
+
+  /* ---- Elevation -------------------------------------------------------- */
+  --shadow-lg: 0 40px 80px -30px rgba(0, 0, 0, 0.75), 0 18px 36px -18px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 20px 40px -20px rgba(0, 0, 0, 0.7);
 
   /* ---- Motion ----------------------------------------------------------- */
   --ease:      cubic-bezier(0.16, 1, 0.30, 1);   /* expressive ease-out  */
@@ -78,7 +89,13 @@
 
   /* ---- Z-index scale ---------------------------------------------------- */
   --z-content: 1;
+  --z-grain:   40;
   --z-nav:     50;
+  --z-menu:    49;
   --z-cursor:  9998;
   --z-loader:  9999;
+}
+
+@media (max-width: 640px) {
+  :root { --nav-h: 64px; }
 }

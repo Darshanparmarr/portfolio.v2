@@ -1,68 +1,83 @@
 import { useEffect, useRef } from "react";
-import { gsap } from "../lib/gsap";
+import { gsap, finePointer, prefersReducedMotion } from "../lib/gsap";
 import "./Cursor.css";
 
 /**
- * Custom amber cursor: a difference-blended trailing ring + a precise dot.
- * Interactive elements grow the ring; [data-cursor-text="View"] shows a solid
- * amber label pill on the (unblended) dot layer so it stays legible over any
- * backdrop, including project preview images.
+ * Decorative cursor follower. The real system pointer always stays visible;
+ * this adds a soft trailing ring that grows over interactive elements and,
+ * for [data-cursor-text], a small label pill (e.g. "View" on projects).
+ * Desktop pointers only; disabled for reduced motion.
  */
 export default function Cursor() {
   const ring = useRef(null);
-  const dot = useRef(null);
   const label = useRef(null);
 
   useEffect(() => {
-    if (window.matchMedia("(hover: none)").matches) return;
+    if (!finePointer || prefersReducedMotion) return;
+    const r = ring.current;
+    const l = label.current;
 
-    gsap.set(label.current, { xPercent: -50, yPercent: -50, scale: 0.6, autoAlpha: 0 });
+    gsap.set([r, l], { xPercent: -50, yPercent: -50, autoAlpha: 0 });
+    gsap.set(l, { scale: 0.6 });
 
-    const xToRing = gsap.quickTo(ring.current, "x", { duration: 0.5, ease: "power3" });
-    const yToRing = gsap.quickTo(ring.current, "y", { duration: 0.5, ease: "power3" });
-    const xToDot = gsap.quickTo(dot.current, "x", { duration: 0.12, ease: "power3" });
-    const yToDot = gsap.quickTo(dot.current, "y", { duration: 0.12, ease: "power3" });
+    const xR = gsap.quickTo(r, "x", { duration: 0.45, ease: "power3" });
+    const yR = gsap.quickTo(r, "y", { duration: 0.45, ease: "power3" });
+    const xL = gsap.quickTo(l, "x", { duration: 0.25, ease: "power3" });
+    const yL = gsap.quickTo(l, "y", { duration: 0.25, ease: "power3" });
 
-    let visible = false;
+    let shown = false;
+    let labelOn = false;
+    const show = () => {
+      if (shown) return;
+      shown = true;
+      gsap.to(r, { autoAlpha: 1, duration: 0.25 });
+    };
+    const hide = () => {
+      shown = false; // so the next movement brings it back
+      gsap.to([r, l], { autoAlpha: 0, duration: 0.2 });
+      labelOn = false;
+    };
+
     const move = (e) => {
-      if (!visible) {
-        visible = true;
-        gsap.to([ring.current, dot.current], { autoAlpha: 1, duration: 0.3 });
-      }
-      xToRing(e.clientX); yToRing(e.clientY);
-      xToDot(e.clientX); yToDot(e.clientY);
+      show();
+      xR(e.clientX); yR(e.clientY);
+      xL(e.clientX + 18); yL(e.clientY + 22);
     };
 
     const over = (e) => {
-      const t = e.target.closest('[data-cursor="hover"], a, button');
-      const txt = e.target.closest("[data-cursor-text]");
-      gsap.to(ring.current, {
-        scale: txt ? 2.2 : t ? 2.4 : 1,
-        borderColor: t || txt ? "var(--accent)" : "var(--line-2)",
-        duration: 0.35, ease: "power3",
-      });
+      const target = e.target.closest ? e.target : null;
+      if (!target) return;
+      const txt = target.closest("[data-cursor-text]");
+      const hot = target.closest('a, button, [data-cursor="hover"], input, textarea, select');
+      r.classList.toggle("is-hot", !!hot);
       if (txt) {
-        label.current.textContent = txt.getAttribute("data-cursor-text");
-        gsap.to(label.current, { autoAlpha: 1, scale: 1, duration: 0.3, ease: "power3" });
-      } else {
-        gsap.to(label.current, { autoAlpha: 0, scale: 0.6, duration: 0.2 });
+        l.textContent = txt.getAttribute("data-cursor-text");
+        if (!labelOn) {
+          labelOn = true;
+          gsap.to(l, { autoAlpha: 1, scale: 1, duration: 0.3, ease: "back.out(2)" });
+        }
+      } else if (labelOn) {
+        labelOn = false;
+        gsap.to(l, { autoAlpha: 0, scale: 0.6, duration: 0.2 });
       }
     };
 
-    const leave = () => gsap.to([ring.current, dot.current], { autoAlpha: 0, duration: 0.3 });
-    const down = () => gsap.to(ring.current, { scale: 0.8, duration: 0.2 });
-    const up = () => gsap.to(ring.current, { scale: 1, duration: 0.3 });
+    const down = () => r.classList.add("is-down");
+    const up = () => r.classList.remove("is-down");
+    const outOfWindow = (e) => { if (!e.relatedTarget) hide(); };
 
-    window.addEventListener("mousemove", move);
-    window.addEventListener("mouseover", over);
-    document.addEventListener("mouseleave", leave);
+    window.addEventListener("mousemove", move, { passive: true });
+    window.addEventListener("mouseover", over, { passive: true });
+    document.addEventListener("mouseout", outOfWindow);
+    window.addEventListener("blur", hide);
     window.addEventListener("mousedown", down);
     window.addEventListener("mouseup", up);
 
     return () => {
       window.removeEventListener("mousemove", move);
       window.removeEventListener("mouseover", over);
-      document.removeEventListener("mouseleave", leave);
+      document.removeEventListener("mouseout", outOfWindow);
+      window.removeEventListener("blur", hide);
       window.removeEventListener("mousedown", down);
       window.removeEventListener("mouseup", up);
     };
@@ -71,9 +86,7 @@ export default function Cursor() {
   return (
     <>
       <div ref={ring} className="cursor-ring" aria-hidden="true" />
-      <div ref={dot} className="cursor-dot" aria-hidden="true">
-        <span ref={label} className="cursor-label" />
-      </div>
+      <span ref={label} className="cursor-label" aria-hidden="true" />
     </>
   );
 }

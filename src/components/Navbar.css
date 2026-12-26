@@ -1,226 +1,274 @@
+/* =========================================================================
+   NAVBAR — transparent at the top, glass bar once scrolled. Desktop shows a
+   pill link group with a sliding active indicator; ≤1024px swaps to a
+   burger that opens a fullscreen circular-reveal menu.
+   ========================================================================= */
+
+.nav-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: calc(var(--z-nav) + 1);
+  pointer-events: none;
+}
+.nav-progress span {
+  display: block;
+  height: 100%;
+  background: var(--grad-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  box-shadow: 0 0 12px var(--glow);
+}
+
 .nav {
   position: fixed;
-  inset: 0 0 auto 0;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: var(--z-nav);
+  padding-top: var(--safe-top);
+  transition: transform 0.5s var(--ease);
+}
+.nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 9, 8, 0.62);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  border-bottom: 1px solid var(--line);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+.nav.is-scrolled::before { opacity: 1; }
+.nav.is-menu-open::before { opacity: 0; }
+
+.nav__inner {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  /* Top padding grows by the status-bar / notch inset so the brand + burger
-     never sit under the system bar in standalone (PWA) mode; the side padding
-     clears a landscape notch. All insets are 0 on devices without a cutout. */
-  padding-top: calc(1.4rem + var(--safe-top));
-  padding-bottom: 1.4rem;
+  gap: 1.5rem;
+  height: var(--nav-h);
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
   padding-left: max(var(--gutter), var(--safe-left));
   padding-right: max(var(--gutter), var(--safe-right));
-  transition: padding var(--dur) var(--ease), background var(--dur) var(--ease),
-    backdrop-filter var(--dur) var(--ease), border-color var(--dur) var(--ease);
-  border-bottom: 1px solid transparent;
+  transition: height 0.5s var(--ease);
 }
-.nav.is-scrolled {
-  padding-top: calc(0.9rem + var(--safe-top));
-  padding-bottom: 0.9rem;
-  background: rgba(11, 10, 9, 0.55);
-  backdrop-filter: blur(14px) saturate(140%);
-  border-bottom-color: var(--line);
-}
-/* When the fullscreen menu is open, drop the translucent scrolled band so it
-   doesn't streak across the solid menu surface (brand + burger stay on top). */
-.nav.is-menu-open {
-  background: transparent;
-  backdrop-filter: none;
-  border-bottom-color: transparent;
-}
+.nav.is-scrolled .nav__inner { height: calc(var(--nav-h) - 10px); }
 
+/* ---- Brand -------------------------------------------------------------- */
 .nav__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.35rem;
-  letter-spacing: -0.03em;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
 }
-.nav__brand span { color: var(--accent); }
+.nav__mono {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--fg);
+  background:
+    linear-gradient(var(--bg-elev), var(--bg-elev)) padding-box,
+    var(--grad-accent) border-box;
+  border: 1px solid transparent;
+  transition: transform 0.6s var(--ease);
+}
+.nav__brand:hover .nav__mono { transform: rotate(-12deg) scale(1.05); }
+.nav__deg { color: var(--accent); }
 
+/* ---- Desktop links ------------------------------------------------------ */
 .nav__links {
+  position: relative;
   display: flex;
-  gap: 2.2rem;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  align-items: center;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: rgba(243, 238, 230, 0.025);
 }
 .nav__links a {
   position: relative;
-  font-size: 0.95rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.55rem 1rem;
+  font-size: var(--fs-sm);
   color: var(--fg-dim);
+  border-radius: var(--radius-pill);
   transition: color var(--dur-fast) var(--ease);
 }
-.nav__links a::after {
-  content: "";
+.nav__links a:hover,
+.nav__links a.is-active { color: var(--fg); }
+.nav__ext { font-size: 0.8em; color: var(--accent); }
+
+.nav__indicator {
   position: absolute;
-  left: 0; bottom: -6px;
-  width: 100%; height: 1px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform var(--dur-fast) var(--ease);
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 0;
+  border-radius: var(--radius-pill);
+  background: rgba(243, 238, 230, 0.07);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  opacity: 0;
+  transition: transform 0.55s var(--ease), width 0.55s var(--ease), opacity 0.3s var(--ease);
 }
-.nav__links a:hover { color: var(--fg); }
-.nav__links a:hover::after { transform: scaleX(1); transform-origin: left; }
 
-.nav__right { display: flex; align-items: center; gap: 1.4rem; }
-
+/* ---- Right cluster ------------------------------------------------------ */
+.nav__right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
 .nav__status {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--fg-dim);
-  white-space: nowrap;
 }
-.nav__status i {
-  width: 7px; height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 0 var(--glow);
-  animation: pulse 2.4s var(--ease) infinite;
-}
-@keyframes pulse {
-  0% { box-shadow: 0 0 0 0 var(--glow); }
-  70% { box-shadow: 0 0 0 8px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
-}
+.nav__cta { --pad-y: 0.6rem; --pad-x: 1.15rem; min-height: 42px; }
 
-/* burger */
+/* ---- Burger ------------------------------------------------------------- */
 .nav__burger {
   display: none;
-  width: 44px; height: 44px;
   position: relative;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   border: 1px solid var(--line-2);
-  flex: none;
+  background: rgba(243, 238, 230, 0.03);
 }
 .nav__burger span {
   position: absolute;
-  left: 50%; top: 50%;
-  width: 18px; height: 1.5px;
+  left: 50%;
+  width: 18px;
+  height: 1.5px;
+  margin-left: -9px;
   background: var(--fg);
-  transform: translate(-50%, -50%);
-  transition: transform var(--dur-fast) var(--ease), opacity var(--dur-fast);
+  border-radius: 2px;
+  transition: transform 0.5s var(--ease), top 0.5s var(--ease);
 }
-.nav__burger span:first-child { transform: translate(-50%, -5px); }
-.nav__burger span:last-child { transform: translate(-50%, 5px); }
-.nav__burger.is-open span:first-child { transform: translate(-50%, -50%) rotate(45deg); }
-.nav__burger.is-open span:last-child { transform: translate(-50%, -50%) rotate(-45deg); }
+.nav__burger span:nth-child(1) { top: 19px; }
+.nav__burger span:nth-child(2) { top: 25px; }
+.nav__burger.is-open span:nth-child(1) { top: 22px; transform: rotate(45deg); }
+.nav__burger.is-open span:nth-child(2) { top: 22px; transform: rotate(-45deg); }
 
-/* ---- fullscreen mobile menu -------------------------------------------- */
+/* ---- Fullscreen menu ---------------------------------------------------- */
 .menu {
   position: fixed;
   inset: 0;
-  z-index: calc(var(--z-nav) - 1);
-  background: var(--bg-2);
+  z-index: var(--z-menu);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  /* Fullscreen overlay → pad every edge clear of system insets. */
-  padding-top: max(var(--gutter), var(--safe-top));
-  padding-bottom: max(var(--gutter), var(--safe-bottom));
-  padding-left: max(var(--gutter), var(--safe-left));
-  padding-right: max(var(--gutter), var(--safe-right));
-  clip-path: inset(0 0 100% 0);
-  transition: clip-path 0.7s var(--ease);
+  justify-content: space-between;
+  padding: calc(var(--nav-h) + var(--safe-top) + 2rem) max(var(--gutter), var(--safe-right))
+    calc(2rem + var(--safe-bottom)) max(var(--gutter), var(--safe-left));
+  background: var(--bg);
+  clip-path: circle(0% at calc(100% - var(--gutter) - 23px) calc(var(--nav-h) / 2 + var(--safe-top)));
+  visibility: hidden;
+  transition: clip-path 0.8s var(--ease-io), visibility 0s linear 0.8s;
+  overflow-y: auto;
+}
+.menu.is-open {
+  clip-path: circle(160% at calc(100% - var(--gutter) - 23px) calc(var(--nav-h) / 2 + var(--safe-top)));
+  visibility: visible;
+  transition: clip-path 0.8s var(--ease-io), visibility 0s;
+}
+.menu__glow {
+  position: absolute;
+  right: -30%;
+  top: -10%;
+  width: 90vw;
+  height: 90vw;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--glow-soft), transparent 65%);
   pointer-events: none;
 }
-.menu.is-open { clip-path: inset(0 0 0% 0); pointer-events: auto; }
 
-.menu__links { display: flex; flex-direction: column; gap: 0.2rem; }
+.menu__links {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
 .menu__links a {
   display: flex;
   align-items: baseline;
-  gap: 1.2rem;
+  gap: 1rem;
+  padding: 0.45rem 0;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(2.6rem, 13vw, 5rem);
+  font-size: clamp(2.2rem, 10vw, 4rem);
   line-height: 1.05;
-  letter-spacing: -0.04em;
-  color: var(--fg);
+  letter-spacing: -0.035em;
+  border-bottom: 1px solid var(--line);
   opacity: 0;
-  transform: translateY(40px);
-  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease), color var(--dur-fast);
+  transform: translateY(30px);
+  transition: opacity 0.6s var(--ease), transform 0.8s var(--ease), color 0.3s var(--ease);
 }
-.menu.is-open .menu__links a { opacity: 1; transform: translateY(0); }
-.menu__links a:hover { color: var(--accent); }
+.menu.is-open .menu__links a { opacity: 1; transform: none; }
+.menu__links a.is-active .menu__label { color: var(--accent); }
 .menu__index {
   font-family: var(--font-mono);
-  font-size: 0.9rem;
-  color: var(--accent-2);
-  font-weight: 500;
+  font-size: var(--fs-label);
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--fg-mute);
+  transform: translateY(-0.6em);
 }
+.menu__ext { font-size: 0.5em; color: var(--accent); }
 
 .menu__foot {
-  margin-top: 3rem;
-  display: flex;
-  justify-content: space-between;
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  margin-top: 2.5rem;
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
   color: var(--fg-dim);
-  border-top: 1px solid var(--line);
-  padding-top: 1.4rem;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease) 0s;
 }
+.menu.is-open .menu__foot { opacity: 1; transition-delay: 0.5s; }
+.menu__email { color: var(--fg); word-break: break-all; }
+.menu__socials { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+.menu__socials a { padding: 0.35rem 0; }
+.menu__loc { color: var(--fg-mute); }
 
-@media (max-width: 860px) {
-  .nav__links { display: none; }
+/* ---- Responsive --------------------------------------------------------- */
+@media (max-width: 1200px) {
   .nav__status { display: none; }
-  .nav__burger { display: block; }
-
-  /* Make the fullscreen menu safely scrollable on short / landscape phones
-     instead of clipping centered content that overflows the viewport. */
-  .menu {
-    justify-content: flex-start;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-top: calc(clamp(5.5rem, 18vh, 9rem) + var(--safe-top));
-    padding-bottom: calc(clamp(5.5rem, 18vh, 9rem) + var(--safe-bottom));
-  }
-  /* Push content into a vertically centered band when it fits, while still
-     allowing scroll when it does not. */
-  .menu__links { margin-top: auto; }
-  .menu__foot { margin-bottom: auto; }
 }
 
-/* Phones: tighten the bar so brand + burger never crowd at 320px, and scale
-   the giant menu type down so the longest word ("Experience") fits the
-   content box (~viewport minus gutters) with no horizontal overflow. */
-@media (max-width: 540px) {
-  .nav {
-    padding-left: max(var(--gutter), var(--safe-left));
-    padding-right: max(var(--gutter), var(--safe-right));
-    gap: 0.75rem;
-  }
-  .nav__brand { font-size: 1.2rem; }
+@media (max-width: 1024px) {
+  .nav__links { display: none; }
+  .nav__burger { display: block; }
+}
 
-  .menu__links a {
-    /* min must let "Experience" + index + gap fit a ~280px box at 320px */
-    font-size: clamp(2rem, 10.5vw, 3.4rem);
-    gap: 0.8rem;
-    /* never let an unusually long label punch past the viewport */
-    overflow-wrap: anywhere;
-    word-break: break-word;
-    min-width: 0;
-  }
-  .menu__index { font-size: 0.8rem; }
+@media (max-width: 520px) {
+  .nav__cta-wrap { display: none; }
+  .nav__name { font-size: 1.1rem; }
+}
 
-  /* Foot row wraps cleanly instead of squeezing location + résumé link. */
-  .menu__foot {
-    flex-wrap: wrap;
-    gap: 0.6rem 1.2rem;
-    margin-top: 2rem;
-  }
-  /* Keep the résumé link a comfortable tap target. */
-  .menu__foot a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
+@media (min-width: 1025px) {
+  .menu { display: none; }
 }

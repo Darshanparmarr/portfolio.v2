@@ -15,7 +15,12 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(60% 50% at 50% 50%, var(--glow-soft), transparent 70%);
+  background:
+    radial-gradient(60% 50% at 50% 50%, var(--glow-soft), transparent 70%),
+    linear-gradient(var(--line) 1px, transparent 1px) center / 88px 88px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) center / 88px 88px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, #000, transparent 80%);
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, #000, transparent 80%);
   pointer-events: none;
 }
 
@@ -30,7 +35,9 @@
   overflow: hidden;
 }
 .preloader__name span { display: inline-block; will-change: transform; }
-.preloader__name span:last-child { color: var(--accent); }
+.preloader__name span:last-child {
+  color: var(--accent);
+}
 
 .preloader__bar-track {
   width: min(420px, 70vw);
@@ -48,7 +55,7 @@
 
 .preloader__count {
   position: absolute;
-  bottom: var(--gutter);
+  bottom: calc(var(--gutter) + var(--safe-bottom));
   right: var(--gutter);
   font-family: var(--font-mono);
   font-size: clamp(2.5rem, 7vw, 5rem);
