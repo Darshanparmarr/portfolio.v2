@@ -390,13 +390,30 @@
 }
 
 @media (max-width: 640px) {
+  .hero {
+    padding-top: calc(var(--nav-h) + var(--safe-top) + 0.9rem);
+    padding-bottom: 2.5rem;
+  }
+  .hero__inner { row-gap: 1.1rem; }
+  .portrait {
+    --card-w: min(74vw, 340px, 40vh);
+    --card-w: min(74vw, 340px, 40svh);
+    padding-block: 0;
+  }
+  .hero__title { margin-bottom: 0.35rem; }
+  .hero__ctas { margin-bottom: 1.1rem; }
+  .hero__foot a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
   .hero__lead {
     font-size: clamp(1.25rem, 6.4cqi, 1.9rem);
     white-space: normal;
     min-height: 2.2em; /* room for two lines so rotation never shifts the CTAs */
   }
   .hero__status {
-    font-size: 0.66rem;
+    font-size: 0.75rem;
     letter-spacing: 0;
     padding: 0.5rem 0.85rem 0.5rem 0.75rem;
     border-radius: 14px;
@@ -408,7 +425,8 @@
 }
 
 @media (max-width: 360px) {
-  .portrait { --card-w: min(78vw, 340px); }
+  .portrait { --card-w: min(72vw, 300px, 38svh); }
+  .hero__status { font-size: 0.7rem; }
 }
 
 @media (max-height: 760px) {

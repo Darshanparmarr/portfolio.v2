@@ -397,6 +397,8 @@
 }
 
 @media (max-width: 640px) {
+  .contact__email { padding-block: 0.4em; }
+  .cform__note a { padding-block: 0.35em; }
   .contact__hero { flex-direction: column; align-items: flex-start; gap: 1.8rem; }
   .contact__details { grid-template-columns: minmax(0, 1fr); }
   .contact__foot { flex-direction: column; }

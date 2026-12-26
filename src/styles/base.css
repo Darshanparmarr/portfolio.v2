@@ -297,7 +297,7 @@ a, button, [data-cursor="hover"] { cursor: pointer; }
 }
 
 @media (max-width: 640px) {
-  :root { --section-pad: clamp(4rem, 10vh, 5.5rem); }
+  :root { --section-pad: clamp(3.5rem, 8vh, 4.5rem); }
   .btn { --pad-x: 1.3rem; }
 }
 
