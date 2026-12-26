@@ -241,14 +241,6 @@
 .cform__actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .cform__submit svg { transition: transform 0.5s var(--ease); }
 .cform__submit:hover svg { transform: translate(3px, -3px) rotate(8deg); }
-.cform__submit:disabled { cursor: progress; opacity: 0.8; }
-.cform__submit.is-sending svg { animation: cform-fly 0.9s var(--ease) infinite; }
-@keyframes cform-fly {
-  0% { transform: translate(0, 0); opacity: 1; }
-  60% { transform: translate(14px, -14px); opacity: 0; }
-  61% { transform: translate(-10px, 10px); opacity: 0; }
-  100% { transform: translate(0, 0); opacity: 1; }
-}
 .cform__count { font-size: var(--fs-xs); color: var(--fg-mute); font-variant-numeric: tabular-nums; }
 .cform__fail { font-size: var(--fs-sm); color: #ff8a8a; }
 .cform__fail a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
@@ -285,10 +277,9 @@
   .cform__row { grid-template-columns: minmax(0, 1fr); }
   .cform { padding: 1.4rem 1.1rem 1.6rem; }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
   .cform__check circle,
   .cform__check path { animation: none; stroke-dashoffset: 0; }
-  .cform__submit.is-sending svg { animation: none; }
 }
 
 /* ---- Details ------------------------------------------------------------ */

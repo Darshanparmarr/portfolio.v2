@@ -476,6 +476,6 @@
   .wk-card { flex-basis: min(58vw, 420px); }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
   .roll__in > span { transition: none; }
 }

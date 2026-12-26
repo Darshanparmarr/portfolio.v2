@@ -32,6 +32,10 @@ export const site = {
   email: "darshuparmar67@gmail.com",
   phone: "+91 98670 08801",
 
+  // Contact form delivery (FormSubmit). Uses the alias FormSubmit issued after
+  // activation instead of the raw email address, so the inbox isn't exposed.
+  formEndpoint: "https://formsubmit.co/ajax/89b7be41404823354f25da4d0f15bfd4",
+
   resume: "/DarshanParmarResume2.pdf",
   profileImage: "/DarshanParmar.jpeg",
   // Same photo with the studio background removed — used by the hero.

@@ -162,7 +162,7 @@ function ProjectList() {
         gsap.set(preview, { x: lastX, y: lastY });
         xTo(lastX); yTo(lastY);
       }
-      gsap.to(preview, { autoAlpha: 1, scale: 1, duration: 0.5, ease: "power3.out" });
+      gsap.to(preview, { autoAlpha: 1, scale: 1, duration: 0.5, ease: "power3.out", overwrite: "auto" });
       if (prev === i) return;
 
       // Wipe the new slide in over the old one, direction follows the list.
@@ -182,15 +182,41 @@ function ProjectList() {
     };
 
     const hide = () => {
-      gsap.to(preview, { autoAlpha: 0, scale: 0.6, duration: 0.4, ease: "power3.out" });
+      // overwrite: a still-running show fade must not outlast (and undo) the hide
+      gsap.to(preview, { autoAlpha: 0, scale: 0.6, duration: 0.4, ease: "power3.out", overwrite: "auto" });
       rotTo(0); ryTo(0); skTo(0);
       current.current = -1;
     };
 
     api.current = { show, hide };
-    window.addEventListener("mousemove", move);
+
+    // Scrolling moves the page under a still pointer without firing
+    // mouseenter/leave, so re-check what's under it: switch to the row now
+    // beneath the pointer, or hide once it's off the list.
+    let seen = false;
+    let raf = 0;
+    const recheck = () => {
+      raf = 0;
+      if (!seen) return;
+      const el = document.elementFromPoint(lastX, lastY);
+      const row = el && el.closest(".wk-row");
+      if (row && listRef.current && listRef.current.contains(row)) show(Number(row.dataset.index));
+      else if (current.current !== -1) hide();
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(recheck); };
+    const onMove = (e) => { seen = true; move(e); };
+    const leaveWindow = (e) => { if (!e.relatedTarget && current.current !== -1) hide(); };
+
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("mouseout", leaveWindow);
+    window.addEventListener("blur", hide);
     return () => {
-      window.removeEventListener("mousemove", move);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("mouseout", leaveWindow);
+      window.removeEventListener("blur", hide);
+      cancelAnimationFrame(raf);
       clearTimeout(settle);
     };
   }, [armed]);
@@ -217,7 +243,12 @@ function ProjectList() {
 
   return (
     <>
-      <ol className="wk-list" ref={listRef} onMouseLeave={() => api.current.hide()}>
+      <ol
+        className="wk-list"
+        ref={listRef}
+        onMouseLeave={() => api.current.hide()}
+        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) api.current.hide(); }}
+      >
         {ITEMS.map((item, i) => {
           const inner = (
             <>
@@ -237,7 +268,7 @@ function ProjectList() {
             </>
           );
           return (
-            <li className="wk-row" key={item.key} onMouseEnter={() => api.current.show(i)}>
+            <li className="wk-row" key={item.key} data-index={i} onMouseEnter={() => api.current.show(i)}>
               {item.link ? (
                 <a
                   className="wk-row__link"

@@ -17,7 +17,7 @@
   color: rgba(244, 239, 232, 0.16);
   transition: color 0.2s linear;
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
   .about__word { color: var(--fg); }
 }
 

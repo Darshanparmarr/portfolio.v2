@@ -20,7 +20,7 @@ const ALL = (() => {
 })();
 
 /* Phones: the full list runs as alternating marquee rows */
-const ROW_COUNT = 6;
+const ROW_COUNT = 4;
 const ROWS = Array.from({ length: ROW_COUNT }, (_, r) => {
   const size = Math.ceil(ALL.length / ROW_COUNT);
   return ALL.slice(r * size, (r + 1) * size);
@@ -270,7 +270,7 @@ export default function Skills() {
               {isAll && !orbitMode ? (
                 <div className="orbit__marquee" role="tabpanel" aria-label="All skills">
                   {ROWS.map((row, r) => (
-                    <div className={`orbit__row ${r % 2 ? "orbit__row--rev" : ""}`} key={r} style={{ "--dur": `${34 + r * 5}s` }}>
+                    <div className={`orbit__row ${r % 2 ? "orbit__row--rev" : ""}`} key={r} style={{ "--dur": `${50 + r * 7}s` }}>
                       <ul className="orbit__row-track">
                         {row.concat(row).map((e, k) => (
                           <li className="orbit__chip" key={k} aria-hidden={k >= row.length ? "true" : undefined}>

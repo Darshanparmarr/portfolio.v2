@@ -369,6 +369,14 @@
 
 @media (max-width: 900px) {
   .orbit--all .orbit__hub { scale: 1; z-index: auto; }
+  /* compact card on phones: smaller core, tighter rhythm */
+  .orbit { padding: 1.1rem; }
+  .orbit__tilt { gap: 1rem; }
+  .orbit__hub { width: 116px; }
+  .orbit__hub-name { font-size: 0.9rem; }
+  .orbit--all .orbit__hub { width: 92px; }
+  .orbit--all .orbit__hub-idx { display: none; }
+  .orbit__chips { min-height: 6.5rem; }
 }
 
 /* Phones/tablets, all skills: alternating marquee rows */
@@ -401,7 +409,7 @@
   .orbit__chip-in { font-size: 0.8rem; padding: 0.45em 0.8em; }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
   .orbit__row-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
   .orbit__row-track [aria-hidden="true"] { display: none; }
   .orbit__guide--1::after,

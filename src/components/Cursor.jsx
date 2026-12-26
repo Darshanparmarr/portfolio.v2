@@ -30,23 +30,25 @@ export default function Cursor() {
     const show = () => {
       if (shown) return;
       shown = true;
-      gsap.to(r, { autoAlpha: 1, duration: 0.25 });
+      gsap.to(r, { autoAlpha: 1, duration: 0.25, overwrite: "auto" });
     };
     const hide = () => {
       shown = false; // so the next movement brings it back
-      gsap.to([r, l], { autoAlpha: 0, duration: 0.2 });
+      gsap.to([r, l], { autoAlpha: 0, duration: 0.2, overwrite: "auto" });
       labelOn = false;
     };
 
+    let px = -1;
+    let py = -1;
     const move = (e) => {
       show();
-      xR(e.clientX); yR(e.clientY);
-      xL(e.clientX + 18); yL(e.clientY + 22);
+      px = e.clientX; py = e.clientY;
+      xR(px); yR(py);
+      xL(px + 18); yL(py + 22);
     };
 
-    const over = (e) => {
-      const target = e.target.closest ? e.target : null;
-      if (!target) return;
+    const retarget = (target) => {
+      if (!target || !target.closest) return;
       const txt = target.closest("[data-cursor-text]");
       const hot = target.closest('a, button, [data-cursor="hover"], input, textarea, select');
       r.classList.toggle("is-hot", !!hot);
@@ -54,12 +56,25 @@ export default function Cursor() {
         l.textContent = txt.getAttribute("data-cursor-text");
         if (!labelOn) {
           labelOn = true;
-          gsap.to(l, { autoAlpha: 1, scale: 1, duration: 0.3, ease: "back.out(2)" });
+          gsap.to(l, { autoAlpha: 1, scale: 1, duration: 0.3, ease: "back.out(2)", overwrite: "auto" });
         }
       } else if (labelOn) {
         labelOn = false;
-        gsap.to(l, { autoAlpha: 0, scale: 0.6, duration: 0.2 });
+        gsap.to(l, { autoAlpha: 0, scale: 0.6, duration: 0.2, overwrite: "auto" });
       }
+    };
+
+    const over = (e) => retarget(e.target);
+
+    // The page can scroll under a still pointer without any mouseover, so
+    // re-read what's beneath it after scrolling (keeps "View" etc. honest).
+    let raf = 0;
+    const onScroll = () => {
+      if (raf || px < 0) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        retarget(document.elementFromPoint(px, py) || document.body);
+      });
     };
 
     const down = () => r.classList.add("is-down");
@@ -68,6 +83,7 @@ export default function Cursor() {
 
     window.addEventListener("mousemove", move, { passive: true });
     window.addEventListener("mouseover", over, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("mouseout", outOfWindow);
     window.addEventListener("blur", hide);
     window.addEventListener("mousedown", down);
@@ -76,6 +92,8 @@ export default function Cursor() {
     return () => {
       window.removeEventListener("mousemove", move);
       window.removeEventListener("mouseover", over);
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
       document.removeEventListener("mouseout", outOfWindow);
       window.removeEventListener("blur", hide);
       window.removeEventListener("mousedown", down);

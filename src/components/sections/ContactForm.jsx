@@ -3,10 +3,10 @@ import { gsap, prefersReducedMotion } from "../../lib/gsap";
 import { track } from "../../lib/analytics";
 import { site } from "../../data/site";
 
-/* Messages are delivered by FormSubmit (no account or API key needed). The
-   very first submission sends a one-time activation email to site.email;
-   after confirming it, every message arrives in that inbox.
-   Set site.formEndpoint to use another service with the same JSON API. */
+/* Messages are delivered by FormSubmit (no account or API key needed).
+   site.formEndpoint holds the activated FormSubmit alias, which keeps the
+   inbox address out of the request; without it the form falls back to
+   posting to site.email (which triggers FormSubmit's activation email). */
 const ENDPOINT = site.formEndpoint || `https://formsubmit.co/ajax/${site.email}`;
 
 const TOPICS = ["Freelance project", "Full-time role", "Collaboration", "Something else"];
@@ -23,9 +23,10 @@ function validate(v) {
 
 export default function ContactForm() {
   const formRef = useRef(null);
+  const submission = useRef(0); // latest submit; stale failures are ignored
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
+  const [status, setStatus] = useState("idle"); // idle | sent | error
   const [sentTo, setSentTo] = useState("");
 
   const set = (key) => (e) => {
@@ -41,7 +42,6 @@ export default function ContactForm() {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (status === "sending") return;
     const found = validate(values);
     setErrors(found);
     if (Object.keys(found).length) {
@@ -52,31 +52,48 @@ export default function ContactForm() {
     }
     if (values._honey) { setStatus("sent"); return; } // bots fill the hidden field
 
-    setStatus("sending");
-    try {
-      const res = await fetch(ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          name: values.name.trim(),
-          email: values.email.trim(),
-          topic: values.topic || "Not specified",
-          message: values.message.trim(),
-          _subject: `Portfolio message from ${values.name.trim()}${values.topic ? ` — ${values.topic}` : ""}`,
-          _replyto: values.email.trim(),
-          _template: "table",
-          _captcha: "false",
-        }),
-      });
+    // FormSubmit can take several seconds to answer, so the visitor never
+    // waits on it: the success screen shows instantly and delivery finishes
+    // in the background. `keepalive` lets the request complete even if they
+    // leave the page. If delivery fails, their message is put back into the
+    // form with the error and the email fallback.
+    const saved = values;
+    const id = ++submission.current;
+    const body = new FormData(); // a "simple" CORS request: no preflight round trip
+    body.append("name", saved.name.trim());
+    body.append("email", saved.email.trim());
+    body.append("topic", saved.topic || "Not specified");
+    body.append("message", saved.message.trim());
+    body.append("_subject", `Portfolio message from ${saved.name.trim()}${saved.topic ? ` — ${saved.topic}` : ""}`);
+    body.append("_replyto", saved.email.trim());
+    body.append("_template", "table");
+    body.append("_captcha", "false");
+
+    const delivery = fetch(ENDPOINT, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body,
+      keepalive: true,
+    }).then(async (res) => {
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || String(data.success) === "false") throw new Error(data.message || "Request failed");
-      setSentTo(values.email.trim());
-      setValues(EMPTY);
-      setStatus("sent");
-      track("contact_submit", { topic: values.topic || "none" });
-    } catch (err) {
+      if (!res.ok || String(data.success) === "false") throw new Error(data.message || `HTTP ${res.status}`);
+    });
+
+    // Confirm immediately — no waiting on the network.
+    setSentTo(saved.email.trim());
+    setValues(EMPTY);
+    setErrors({});
+    setStatus("sent");
+
+    try {
+      await delivery;
+      track("contact_submit", { topic: saved.topic || "none" });
+    } catch (error) {
+      track("contact_submit_error", { reason: String(error.message).slice(0, 80) });
+      // Only surface it if the visitor hasn't started another message since.
+      if (submission.current !== id) return;
+      setValues(saved);
       setStatus("error");
-      track("contact_submit_error", { reason: String(err.message).slice(0, 80) });
     }
   };
 
@@ -94,7 +111,7 @@ export default function ContactForm() {
         <p className="cform__done-text">
           Thanks for reaching out{sentTo ? <> — I’ll reply to <b>{sentTo}</b></> : null}.
         </p>
-        <button type="button" className="btn btn--ghost" onClick={() => setStatus("idle")} data-cursor="hover">
+        <button type="button" className="btn btn--ghost" onClick={() => { submission.current += 1; setStatus("idle"); }} data-cursor="hover">
           Send another
         </button>
       </div>
@@ -149,8 +166,8 @@ export default function ContactForm() {
       <input type="text" name="_honey" className="cform__honey" tabIndex={-1} autoComplete="off" value={values._honey} onChange={set("_honey")} aria-hidden="true" />
 
       <div className="cform__actions">
-        <button type="submit" className={`btn btn--solid cform__submit ${status === "sending" ? "is-sending" : ""}`} disabled={status === "sending"} data-cursor="hover">
-          <span>{status === "sending" ? "Sending…" : "Send message"}</span>
+        <button type="submit" className="btn btn--solid cform__submit" data-cursor="hover">
+          <span>Send message</span>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M4 12 20 4l-6 16-3-7-7-1Z" />
           </svg>
