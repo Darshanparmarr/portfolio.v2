@@ -4,6 +4,7 @@ import { scrollTo } from "../../lib/SmoothScroll";
 import { track } from "../../lib/analytics";
 import { useMagnetic } from "../../lib/interactions";
 import { site, socials } from "../../data/site";
+import ContactForm from "./ContactForm";
 import "./Contact.css";
 
 export default function Contact() {
@@ -31,6 +32,10 @@ export default function Contact() {
         autoAlpha: 0, y: 30, duration: 0.8, ease: "power3.out", stagger: 0.1,
         scrollTrigger: { trigger: ".contact__details", start: "top 90%" },
       });
+      gsap.from(".cform__intro > *, .cform__form > *", {
+        autoAlpha: 0, y: 28, duration: 0.8, ease: "power3.out", stagger: 0.06,
+        scrollTrigger: { trigger: ".cform", start: "top 85%" },
+      });
       gsap.from(".contact__wordmark span", {
         yPercent: 100, duration: 1.4, ease: "power4.out", stagger: 0.03,
         scrollTrigger: { trigger: ".contact__wordmark", start: "top 95%" },
@@ -44,6 +49,15 @@ export default function Contact() {
     const t = setTimeout(() => setCopied(false), 2000);
     return () => clearTimeout(t);
   }, [copied]);
+
+  // The big CTA and the orb lead to the message form: unlike mailto links
+  // they work on every device, with or without an email app set up.
+  const toForm = (location) => (e) => {
+    e.preventDefault();
+    track("contact_click", { method: "form", location });
+    scrollTo("#contact-form", { offset: -90 });
+    setTimeout(() => document.getElementById("cf-name")?.focus({ preventScroll: true }), 1250);
+  };
 
   const copyEmail = async () => {
     try {
@@ -64,10 +78,10 @@ export default function Contact() {
         <div className="contact__hero">
           <a
             className="contact__cta"
-            href={`mailto:${site.email}`}
-            data-cursor-text="Email"
+            href="#contact-form"
+            data-cursor-text="Write to me"
             data-cursor="hover"
-            onClick={() => track("contact_click", { method: "email", location: "cta" })}
+            onClick={toForm("cta")}
           >
             <span className="contact__line"><span className="contact__line-inner">Let’s build</span></span>
             <span className="contact__line"><span className="contact__line-inner">something<em> ✦ </em>great</span></span>
@@ -76,10 +90,10 @@ export default function Contact() {
           <span className="magnetic contact__orb-wrap" ref={orbRef}>
             <a
               className="contact__orb"
-              href={`mailto:${site.email}`}
-              aria-label={`Email ${site.name}`}
+              href="#contact-form"
+              aria-label={`Send ${site.firstName} a message`}
               data-cursor="hover"
-              onClick={() => track("contact_click", { method: "email", location: "orb" })}
+              onClick={toForm("orb")}
             >
               <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
                 <path fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" d="M7 17 17 7M8 7h9v9" />
@@ -87,6 +101,20 @@ export default function Contact() {
             </a>
           </span>
         </div>
+
+        <section className="cform" id="contact-form" aria-labelledby="cform-title">
+          <div className="cform__intro">
+            <span className="contact__label">( Send a message )</span>
+            <h3 className="cform__title" id="cform-title">
+              Have an idea?<br /><span>Let’s talk about it.</span>
+            </h3>
+            <p className="cform__note">
+              Fill in the form and it lands straight in my inbox — or email{" "}
+              <a href={`mailto:${site.email}`} data-cursor="hover">{site.email}</a>.
+            </p>
+          </div>
+          <ContactForm />
+        </section>
 
         <div className="contact__details">
           <div className="contact__block contact__reveal">

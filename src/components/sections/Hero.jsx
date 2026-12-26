@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { gsap, prefersReducedMotion, finePointer } from "../../lib/gsap";
 import { scrollTo } from "../../lib/SmoothScroll";
 import { track } from "../../lib/analytics";
@@ -20,12 +20,16 @@ export default function Hero({ ready }) {
   useMagnetic(primaryRef, 0.3);
   useMagnetic(secondaryRef, 0.3);
 
-  // Intro reveal — animates FROM hidden, so the resting state is always
-  // visible (if the timeline never runs, the hero still shows).
-  useEffect(() => {
-    if (!ready || prefersReducedMotion) return;
+  // Intro reveal. The timeline is built (paused) before the first paint, so
+  // the hidden start state is already in place while the preloader covers
+  // the page — no flash of the finished hero before it animates in. It plays
+  // as soon as the preloader starts lifting. Tweens animate FROM hidden, so
+  // with reduced motion (no timeline) the hero simply shows.
+  const intro = useRef(null);
+  useLayoutEffect(() => {
+    if (prefersReducedMotion) return;
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power4.out" }, delay: 0.05 });
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power4.out" } });
       tl.from(".hero__line-inner", { yPercent: 115, duration: 1.15, stagger: 0.12 })
         .from(
           ".portrait__intro",
@@ -34,8 +38,13 @@ export default function Hero({ ready }) {
         )
         .from(".hero__fade", { autoAlpha: 0, y: 22, duration: 0.8, stagger: 0.08 }, 0.35)
         .from(".hero__cue", { autoAlpha: 0, y: 16, duration: 0.6 }, "-=0.4");
+      intro.current = tl;
     }, root);
     return () => ctx.revert();
+  }, []);
+
+  useEffect(() => {
+    if (ready && intro.current) intro.current.play();
   }, [ready]);
 
   // Scroll parallax — copy drifts up & fades, portrait trails behind.
